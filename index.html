@@ -1,19 +1,19 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BoursoBank Dashboard</title>
+    <title>Tableau de bord BoursoBank</title>
     <link rel="stylesheet" href="style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
 
-    <!-- Header -->
+    <!-- En-tête -->
     <header class="header">
-        <button class="menu-btn" id="menuBtn" type="button" aria-label="Open main menu">
+        <button class="menu-btn" id="menuBtn" type="button" aria-label="Ouvrir le menu principal">
             <span></span>
             <span></span>
             <span></span>
@@ -24,7 +24,7 @@
             <span class="logo-pink">Bourso</span><span class="logo-blue">Bank</span>
         </div>
 
-        <button class="notification" id="notificationBtn" type="button" aria-label="Open notifications" aria-haspopup="dialog" aria-expanded="false">
+        <button class="notification" id="notificationBtn" type="button" aria-label="Ouvrir les notifications" aria-haspopup="dialog" aria-expanded="false">
             <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M18 9a6 6 0 0 0-12 0c0 6.5-2.5 7-3 9h18c-.5-2-3-2.5-3-9Z"/>
                 <path d="M9.5 21h5"/>
@@ -33,16 +33,16 @@
         </button>
     </header>
 
-    <!-- Main Dashboard -->
+    <!-- Tableau de bord principal -->
     <main>
 
-        <!-- Welcome Section -->
+        <!-- Section de bienvenue -->
         <section class="welcome-section">
-            <h1>Hello Sammy <button class="balance-editor-trigger" id="balanceEditorTrigger" type="button" aria-label="Edit demo balance">👋</button></h1>
-            <p>Here is your account summary</p>
+            <h1>Bonjour Sammy <button class="balance-editor-trigger" id="balanceEditorTrigger" type="button" aria-label="Modifier le solde de démonstration">👋</button></h1>
+            <p>Voici le récapitulatif de votre compte</p>
 
-            <!-- Account Card -->
-            <div class="account-card" role="button" tabindex="0" aria-label="Open current account details">
+            <!-- Carte du compte -->
+            <div class="account-card" role="button" tabindex="0" aria-label="Ouvrir les détails du compte courant">
 
                 <div class="account-top">
                     <div class="account-icon">
@@ -54,7 +54,7 @@
                         </svg>
                     </div>
 
-                    <span>Current Account</span>
+                    <span>Compte courant</span>
 
                     <span class="arrow">›</span>
                 </div>
@@ -62,14 +62,14 @@
                 <h2 id="accountBalance">8 523,75 €</h2>
 
                 <div class="balance">
-                    Available balance
+                    Solde disponible
                     <span class="info-icon">i</span>
                 </div>
 
             </div>
         </section>
 
-        <!-- Quick Actions -->
+        <!-- Actions rapides -->
         <section class="quick-actions">
 
             <button class="action" type="button" data-action="Transfer">
@@ -79,7 +79,7 @@
                         <path d="M20.5 16h-16l4 4m-4-4 4-4"/>
                     </svg>
                 </div>
-                <span>Transfer</span>
+                <span>Virement</span>
             </button>
 
             <button class="action" type="button" data-action="My Cards">
@@ -90,7 +90,7 @@
                         <path d="M6 14.5h5m5 0h2"/>
                     </svg>
                 </div>
-                <span>My Cards</span>
+                <span>Mes cartes</span>
             </button>
 
             <button class="action" type="button" data-action="Statements">
@@ -101,7 +101,7 @@
                         <path d="M9.5 13h6m-6 4h6"/>
                     </svg>
                 </div>
-                <span>Statements</span>
+                <span>Relevés</span>
             </button>
 
             <button class="action" type="button" data-action="More">
@@ -112,23 +112,23 @@
                         <circle cx="19" cy="12" r="1.7" fill="currentColor"/>
                     </svg>
                 </div>
-                <span>More</span>
+                <span>Plus</span>
             </button>
 
         </section>
 
-        <!-- Recent Transactions -->
+        <!-- Transactions récentes -->
         <section class="transactions-card">
 
             <div class="section-heading">
-                <h2>Recent Transactions</h2>
-                <button id="viewAll" type="button">View all <span>›</span></button>
+                <h2>Transactions récentes</h2>
+                <button id="viewAll" type="button">Tout afficher <span>›</span></button>
             </div>
 
             <div class="transaction-list">
 
                 <!-- Transaction 1 -->
-                <div class="transaction" role="button" tabindex="0" aria-label="View transfer received details">
+                <div class="transaction" role="button" tabindex="0" aria-label="Voir les détails du virement reçu">
                     <div class="transaction-icon transfer-icon">
                         <svg viewBox="0 0 24 24" aria-hidden="true">
                             <path d="M3.5 8h16l-4-4m4 4-4 4"/>
@@ -137,15 +137,15 @@
                     </div>
 
                     <div class="transaction-details">
-                        <h3>Transfer Received</h3>
-                        <p>Today</p>
+                        <h3>Virement reçu</h3>
+                        <p>Aujourd'hui</p>
                     </div>
 
                     <strong class="credit">+ 1 000,00 €</strong>
                 </div>
 
                 <!-- Transaction 2 -->
-                <div class="transaction" role="button" tabindex="0" aria-label="View Carrefour transaction details">
+                <div class="transaction" role="button" tabindex="0" aria-label="Voir les détails de l'achat chez Carrefour">
                     <div class="transaction-icon shopping-icon">
                         <svg viewBox="0 0 24 24" aria-hidden="true">
                             <path d="M2.5 3h2l2.2 12.2a2 2 0 0 0 2 1.7h9.8a2 2 0 0 0 1.9-1.4L22 8H6"/>
@@ -157,14 +157,14 @@
 
                     <div class="transaction-details">
                         <h3>Carrefour</h3>
-                        <p>Yesterday</p>
+                        <p>Hier</p>
                     </div>
 
                     <strong class="debit">- 78,45 €</strong>
                 </div>
 
                 <!-- Transaction 3 -->
-                <div class="transaction last-transaction" role="button" tabindex="0" aria-label="View transfer sent details">
+                <div class="transaction last-transaction" role="button" tabindex="0" aria-label="Voir les détails du virement envoyé">
                     <div class="transaction-icon transfer-icon">
                         <svg viewBox="0 0 24 24" aria-hidden="true">
                             <path d="M3.5 8h16l-4-4m4 4-4 4"/>
@@ -173,8 +173,8 @@
                     </div>
 
                     <div class="transaction-details">
-                        <h3>Transfer Sent</h3>
-                        <p>November 26, 2026</p>
+                        <h3>Virement envoyé</h3>
+                        <p>26 novembre 2026</p>
                     </div>
 
                     <strong class="debit">- 500,00 €</strong>
@@ -183,15 +183,15 @@
             </div>
         </section>
 
-        <!-- Savings Banner -->
+        <!-- Bannière épargne -->
         <section class="savings-banner">
 
             <div class="savings-content">
-                <h2>Discover your<br> BoursoBank savings</h2>
+                <h2>Découvrez l'épargne<br> BoursoBank</h2>
 
-                <p>Make your money grow with complete peace of mind.</p>
+                <p>Faites fructifier votre argent en toute sérénité.</p>
 
-                <button id="learnMore" type="button">Learn more</button>
+                <button id="learnMore" type="button">En savoir plus</button>
             </div>
 
             <div class="piggy-bank">
@@ -209,14 +209,14 @@
 
     </main>
 
-    <!-- Bottom Navigation -->
+    <!-- Navigation inférieure -->
     <nav class="bottom-nav">
 
         <button class="nav-item active" type="button" data-page="Home">
             <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>
             </svg>
-            <span>Home</span>
+            <span>Accueil</span>
         </button>
 
         <button class="nav-item" type="button" data-page="Accounts">
@@ -224,7 +224,7 @@
                 <path d="M4 20v-5m5 5V9m5 11V12m5 8V5"/>
                 <path d="M2.5 20.5h18"/>
             </svg>
-            <span>Accounts</span>
+            <span>Comptes</span>
         </button>
 
         <button class="nav-item" type="button" data-page="Transfers">
@@ -232,7 +232,7 @@
                 <path d="M3.5 8h16l-4-4m4 4-4 4"/>
                 <path d="M20.5 16h-16l4 4m-4-4 4-4"/>
             </svg>
-            <span>Transfers</span>
+            <span>Virements</span>
         </button>
 
         <button class="nav-item" type="button" data-page="Cards">
@@ -240,7 +240,7 @@
                 <rect x="2.5" y="4.5" width="19" height="15" rx="2"/>
                 <path d="M3 9h18m-14 5.5h4"/>
             </svg>
-            <span>Cards</span>
+            <span>Cartes</span>
         </button>
 
         <button class="nav-item" type="button" data-page="More">
@@ -249,7 +249,7 @@
                 <circle cx="12" cy="12" r="1.7" fill="currentColor"/>
                 <circle cx="19" cy="12" r="1.7" fill="currentColor"/>
             </svg>
-            <span>More</span>
+            <span>Plus</span>
         </button>
 
     </nav>
@@ -258,10 +258,10 @@
         <div class="dialog-shell">
             <div class="dialog-header">
                 <div>
-                    <p class="dialog-eyebrow">Dashboard preview</p>
+                    <p class="dialog-eyebrow">Aperçu du tableau de bord</p>
                     <h2 id="dialogTitle"></h2>
                 </div>
-                <button class="dialog-close" id="closeDialog" type="button" aria-label="Close dialog">×</button>
+                <button class="dialog-close" id="closeDialog" type="button" aria-label="Fermer la fenêtre">×</button>
             </div>
             <div class="dialog-content" id="dialogContent"></div>
         </div>
