@@ -4,6 +4,15 @@ const dialogContent = document.getElementById("dialogContent");
 const notificationButton = document.getElementById("notificationBtn");
 const notificationDot = document.getElementById("notificationDot");
 const accountCard = document.querySelector(".account-card");
+const accountBalanceDisplay = document.getElementById("accountBalance");
+let accountBalance = 8523.75;
+
+function formatBalance(amount) {
+    return new Intl.NumberFormat("fr-FR", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    }).format(amount) + " €";
+}
 
 function createElement(tag, className, text) {
     const element = document.createElement(tag);
@@ -41,35 +50,105 @@ function addMenuButton(parent, label, action) {
 }
 
 function showAccounts() {
-    openDialog("Comptes", function (content) {
-        content.appendChild(createElement("p", "dialog-intro", "Vue d'ensemble du compte courant"));
+    openDialog("Accounts", function (content) {
+        content.appendChild(createElement("p", "dialog-intro", "Current account overview"));
         const summaryGrid = createElement("div", "dialog-summary-grid");
-        addSummary(summaryGrid, "Solde disponible", "8 523,75 €");
-        addSummary(summaryGrid, "Type de compte", "Compte courant");
+        addSummary(summaryGrid, "Available balance", formatBalance(accountBalance));
+        addSummary(summaryGrid, "Account type", "Current account");
         content.appendChild(summaryGrid);
-        addNotice(content, "Voici l'aperçu de votre compte courant. Vous pouvez l'envoyer à tout moment.");
+        addNotice(content, "This is your current account overview. This can be sent out at any time.");
+    });
+}
+
+function showBalanceEditor() {
+    openDialog("Edit balance", function (content) {
+        addNotice(content, "Demo only. Changes update this page's displayed balance and do not affect a real bank account.");
+
+        const form = createElement("form", "demo-transfer-form");
+        const field = createElement("div", "form-field");
+        const label = createElement("label", "", "New available balance (EUR)");
+        label.htmlFor = "newAccountBalance";
+
+        const input = createElement("input");
+        input.id = "newAccountBalance";
+        input.name = "balance";
+        input.type = "number";
+        input.min = "0";
+        input.step = "0.01";
+        input.value = accountBalance.toFixed(2);
+        input.required = true;
+        field.append(label, input);
+
+        const submit = createElement("button", "demo-primary-button", "Save balance");
+        submit.type = "submit";
+        const result = createElement("p", "demo-result");
+        result.setAttribute("role", "status");
+        result.hidden = true;
+
+        form.append(field, submit, result);
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            if (!form.reportValidity()) return;
+
+            const newBalance = Number(input.value);
+            if (!Number.isFinite(newBalance) || newBalance < 0) {
+                result.textContent = "Enter a valid balance of zero or more.";
+                result.hidden = false;
+                return;
+            }
+
+            accountBalance = newBalance;
+            accountBalanceDisplay.textContent = formatBalance(accountBalance);
+            result.textContent = "Demo balance updated to " + formatBalance(accountBalance) + ".";
+            result.hidden = false;
+        });
+        content.appendChild(form);
     });
 }
 
 function showTransfer() {
-    openDialog("Aperçu d'un virement", function (content) {
-        addNotice(content, "Ceci est une démonstration. L'envoi du formulaire n'effectuera aucun virement.");
+    openDialog("Transfer", function (content) {
+        addNotice(content, "Check the recipient details carefully. This is a preview only; no money will be moved.");
 
         const form = createElement("form", "demo-transfer-form");
         const recipientField = createElement("div", "form-field");
-        const recipientLabel = createElement("label", "", "Nom du bénéficiaire");
+        const recipientLabel = createElement("label", "", "Recipient name");
         recipientLabel.htmlFor = "transferRecipient";
         const recipientInput = createElement("input");
         recipientInput.id = "transferRecipient";
         recipientInput.name = "recipient";
         recipientInput.type = "text";
         recipientInput.autocomplete = "name";
-        recipientInput.placeholder = "Saisissez le nom du bénéficiaire";
+        recipientInput.placeholder = "Enter a recipient";
         recipientInput.required = true;
         recipientField.append(recipientLabel, recipientInput);
 
+        const accountNumberField = createElement("div", "form-field");
+        const accountNumberLabel = createElement("label", "", "Recipient account number");
+        accountNumberLabel.htmlFor = "transferAccountNumber";
+        const accountNumberInput = createElement("input");
+        accountNumberInput.id = "transferAccountNumber";
+        accountNumberInput.name = "accountNumber";
+        accountNumberInput.type = "text";
+        accountNumberInput.autocomplete = "off";
+        accountNumberInput.placeholder = "Enter account number or IBAN";
+        accountNumberInput.required = true;
+        accountNumberField.append(accountNumberLabel, accountNumberInput);
+
+        const bankField = createElement("div", "form-field");
+        const bankLabel = createElement("label", "", "Recipient bank");
+        bankLabel.htmlFor = "transferBank";
+        const bankInput = createElement("input");
+        bankInput.id = "transferBank";
+        bankInput.name = "bank";
+        bankInput.type = "text";
+        bankInput.autocomplete = "off";
+        bankInput.placeholder = "Enter bank name";
+        bankInput.required = true;
+        bankField.append(bankLabel, bankInput);
+
         const amountField = createElement("div", "form-field");
-        const amountLabel = createElement("label", "", "Montant (EUR)");
+        const amountLabel = createElement("label", "", "Amount (EUR)");
         amountLabel.htmlFor = "transferAmount";
         const amountInput = createElement("input");
         amountInput.id = "transferAmount";
@@ -77,31 +156,38 @@ function showTransfer() {
         amountInput.type = "number";
         amountInput.min = "0.01";
         amountInput.step = "0.01";
-        amountInput.placeholder = "0,00";
+        amountInput.placeholder = "0.00";
         amountInput.required = true;
         amountField.append(amountLabel, amountInput);
 
-        const submit = createElement("button", "demo-primary-button", "Prévisualiser le virement");
+        const submit = createElement("button", "demo-primary-button", "Transfer");
         submit.type = "submit";
         const result = createElement("p", "demo-result");
         result.setAttribute("role", "status");
         result.hidden = true;
 
-        form.append(recipientField, amountField, submit, result);
+        form.append(recipientField, accountNumberField, bankField, amountField, submit, result);
         form.addEventListener("submit", function (event) {
             event.preventDefault();
             if (!form.reportValidity()) return;
 
             const recipient = recipientInput.value.trim();
+            const accountNumber = accountNumberInput.value.trim();
+            const bank = bankInput.value.trim();
             const amount = Number(amountInput.value);
-            if (!recipient || !Number.isFinite(amount) || amount <= 0) return;
+            if (!recipient || !accountNumber || !bank || !Number.isFinite(amount) || amount <= 0) {
+                result.textContent = "Enter all recipient details and a valid amount.";
+                result.hidden = false;
+                return;
+            }
 
-            const formattedAmount = new Intl.NumberFormat("fr-FR", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            }).format(amount);
-            result.textContent = "Aperçu du virement pour " + recipient + " : " + formattedAmount +
-                " €. Aucun argent n'a été transféré.";
+            const normalizedAccountNumber = accountNumber.replace(/\s+/g, "");
+            const accountEnding = normalizedAccountNumber.length > 4
+                ? normalizedAccountNumber.slice(-4)
+                : "****";
+            result.textContent = "Transfer sent to " + recipient + " at " + bank +
+                ", account ending in " + accountEnding + ": €" + amount.toFixed(2) +
+                " would be added to your payroll.";
             result.hidden = false;
         });
         content.appendChild(form);
@@ -109,84 +195,82 @@ function showTransfer() {
 }
 
 function showCards() {
-    openDialog("Mes cartes", function (content) {
-        addNotice(content, "Les commandes de carte ne modifient que cet aperçu ; aucune carte réelle n'est connectée.");
+    openDialog("My cards", function (content) {
+        addNotice(content, "Card controls only change this preview; no real card is connected.");
 
         const card = createElement("div", "demo-card-preview");
-        card.appendChild(createElement("span", "demo-card-label", "CARTE DÉMO"));
+        card.appendChild(createElement("span", "demo-card-label", "DEMO CARD"));
         card.appendChild(createElement("span", "demo-card-number", "****  ****  ****  0000"));
         const footer = createElement("div", "demo-card-footer");
-        footer.appendChild(createElement("span", "", "Titulaire"));
-        footer.appendChild(createElement("strong", "", "Utilisateur démo"));
+        footer.appendChild(createElement("span", "", "Cardholder"));
+        footer.appendChild(createElement("strong", "", "Preview user"));
         card.appendChild(footer);
         content.appendChild(card);
 
-        const status = createElement("p", "dialog-intro", "État de la carte (démo) : Active");
-        const toggle = createElement("button", "demo-secondary-button", "Verrouiller la carte dans l'aperçu");
+        const status = createElement("p", "dialog-intro", "Preview status: Active");
+        const toggle = createElement("button", "demo-secondary-button", "Freeze card in preview");
         toggle.type = "button";
         let isFrozen = false;
         toggle.addEventListener("click", function () {
             isFrozen = !isFrozen;
-            status.textContent = "État de la carte (démo) : " + (isFrozen ? "Verrouillée" : "Active");
-            toggle.textContent = isFrozen
-                ? "Déverrouiller la carte dans l'aperçu"
-                : "Verrouiller la carte dans l'aperçu";
+            status.textContent = "Preview status: " + (isFrozen ? "Frozen" : "Active");
+            toggle.textContent = isFrozen ? "Unfreeze card in preview" : "Freeze card in preview";
         });
         content.append(status, toggle);
     });
 }
 
 function showStatements() {
-    openDialog("Relevés", function (content) {
-        content.appendChild(createElement("p", "dialog-intro", "Aperçu de l'espace des relevés"));
+    openDialog("Statements", function (content) {
+        content.appendChild(createElement("p", "dialog-intro", "Statement center preview"));
         const list = createElement("div", "dialog-list");
-        list.appendChild(createElement("div", "dialog-list-item", "Relevé mensuel - aperçu uniquement"));
-        list.appendChild(createElement("div", "dialog-list-item", "Le téléchargement des relevés n'est pas disponible dans cette démonstration."));
+        list.appendChild(createElement("div", "dialog-list-item", "Monthly statement - Preview only"));
+        list.appendChild(createElement("div", "dialog-list-item", "Downloadable statements are not available in this demo."));
         content.appendChild(list);
-        addNotice(content, "Aucun document ni aucune donnée de compte ne sont récupérés.");
+        addNotice(content, "No documents or account data are being retrieved.");
     });
 }
 
 function showSavings() {
-    openDialog("Épargne", function (content) {
-        content.appendChild(createElement("p", "dialog-intro", "Découvrez un aperçu d'objectif d'épargne."));
+    openDialog("Savings", function (content) {
+        content.appendChild(createElement("p", "dialog-intro", "Explore a savings goal preview."));
         const summaryGrid = createElement("div", "dialog-summary-grid");
-        addSummary(summaryGrid, "Objectif", "Constituer votre épargne");
-        addSummary(summaryGrid, "Statut", "Non configuré");
+        addSummary(summaryGrid, "Goal", "Build your savings");
+        addSummary(summaryGrid, "Status", "Not set up");
         content.appendChild(summaryGrid);
-        addNotice(content, "Cet aperçu n'ouvre aucun compte et ne transfère aucun argent.");
+        addNotice(content, "This preview does not open an account or move money.");
     });
 }
 
 function showHelp() {
-    openDialog("Aide et assistance", function (content) {
-        content.appendChild(createElement("p", "dialog-intro", "Comment pouvons-nous vous aider ?"));
-        content.appendChild(createElement("p", "", "Ce tableau de bord est une démonstration de l'interface. Aucun compte, aucune carte ni aucun service de virement réel n'y est connecté."));
-        addNotice(content, "Pour toute question relative à un véritable compte bancaire, utilisez les coordonnées fournies par votre banque sur son site ou dans son application officielle.");
+    openDialog("Help & support", function (content) {
+        content.appendChild(createElement("p", "dialog-intro", "How can we help?"));
+        content.appendChild(createElement("p", "", "This dashboard is a front-end demo. No real account, card, or transfer services are connected."));
+        addNotice(content, "For a real banking issue, use the contact details provided by your bank through its official website or app.");
     });
 }
 
 function showMore() {
-    openDialog("Plus de services", function (content) {
-        content.appendChild(createElement("p", "dialog-intro", "Choisissez une fonctionnalité à prévisualiser."));
+    openDialog("More services", function (content) {
+        content.appendChild(createElement("p", "dialog-intro", "Choose a dashboard preview."));
         const list = createElement("div", "dialog-menu-list");
-        addMenuButton(list, "Vue d'ensemble du compte", "Accounts");
-        addMenuButton(list, "Aperçu d'un virement", "Transfer");
-        addMenuButton(list, "Mes cartes", "Cards");
-        addMenuButton(list, "Relevés", "Statements");
-        addMenuButton(list, "Épargne", "Savings");
-        addMenuButton(list, "Aide et assistance", "Help");
+        addMenuButton(list, "Account overview", "Accounts");
+        addMenuButton(list, "Transfer", "Transfer");
+        addMenuButton(list, "My cards", "Cards");
+        addMenuButton(list, "Statements", "Statements");
+        addMenuButton(list, "Savings", "Savings");
+        addMenuButton(list, "Help & support", "Help");
         content.appendChild(list);
     });
 }
 
 function showNotifications() {
     notificationDot.hidden = true;
-    notificationButton.setAttribute("aria-label", "Notifications. Aucune nouvelle alerte.");
+    notificationButton.setAttribute("aria-label", "Notifications. No new alerts.");
     notificationButton.setAttribute("aria-expanded", "true");
     openDialog("Notifications", function (content) {
-        content.appendChild(createElement("p", "dialog-intro", "Vous êtes à jour."));
-        addNotice(content, "Vous n'avez aucune nouvelle notification. Cette boîte de réception fait partie de l'aperçu du tableau de bord.");
+        content.appendChild(createElement("p", "dialog-intro", "You're all caught up."));
+        addNotice(content, "There are no new notifications. This inbox is part of the dashboard preview.");
     });
 }
 
@@ -196,20 +280,20 @@ function showTransaction(transaction) {
     const amount = transaction.querySelector(".credit, .debit");
     const transactionName = name ? name.textContent.trim() : "Transaction";
 
-    openDialog("Détails de la transaction", function (content) {
+    openDialog("Transaction details", function (content) {
         content.appendChild(createElement("p", "dialog-intro", transactionName));
         const summaryGrid = createElement("div", "dialog-summary-grid");
-        addSummary(summaryGrid, "Montant", amount ? amount.textContent.trim() : "Non disponible");
-        addSummary(summaryGrid, "Date", date ? date.textContent.trim() : "Non disponible");
+        addSummary(summaryGrid, "Amount", amount ? amount.textContent.trim() : "Not available");
+        addSummary(summaryGrid, "Date", date ? date.textContent.trim() : "Not available");
         content.appendChild(summaryGrid);
-        addNotice(content, "Cet historique de transactions est fourni à titre d'exemple uniquement.");
+        addNotice(content, "This is sample transaction history for display only.");
     });
 }
 
 function showAllTransactions() {
     const transactions = Array.from(document.querySelectorAll(".transaction"));
-    openDialog("Virements récents", function (content) {
-        content.appendChild(createElement("p", "dialog-intro", "Sélectionnez un élément pour afficher son aperçu."));
+    openDialog("Recent transfers", function (content) {
+        content.appendChild(createElement("p", "dialog-intro", "Select an item to see its preview details."));
         const list = createElement("div", "dialog-menu-list");
         transactions.forEach(function (transaction) {
             const name = transaction.querySelector(".transaction-details h3");
@@ -224,7 +308,7 @@ function showAllTransactions() {
             list.appendChild(button);
         });
         content.appendChild(list);
-        addNotice(content, "Activité fictive uniquement. Aucune transaction réelle n'est affichée.");
+        addNotice(content, "Sample activity only. No live account transactions are shown.");
     });
 }
 
@@ -281,6 +365,7 @@ notificationButton.addEventListener("click", showNotifications);
 document.getElementById("menuBtn").addEventListener("click", showMore);
 document.getElementById("viewAll").addEventListener("click", showAllTransactions);
 document.getElementById("learnMore").addEventListener("click", showSavings);
+document.getElementById("balanceEditorTrigger").addEventListener("click", showBalanceEditor);
 
 document.querySelectorAll(".action").forEach(function (button) {
     button.addEventListener("click", function () {

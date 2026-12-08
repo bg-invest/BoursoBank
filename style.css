@@ -801,3 +801,26 @@ body {
         grid-template-columns: 1fr;
     }
 }
+
+.balance-editor-trigger {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    line-height: 1;
+    vertical-align: baseline;
+    cursor: pointer;
+    transition: transform 160ms ease;
+}
+
+.balance-editor-trigger:hover {
+    transform: rotate(-12deg) scale(1.08);
+}
+
+.balance-editor-trigger:focus-visible {
+    border-radius: 4px;
+    outline: 3px solid #78a8ff;
+    outline-offset: 3px;
+}
